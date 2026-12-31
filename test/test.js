@@ -5617,6 +5617,31 @@ exports['map - argument function throws'] = function (test) {
     test.done();
 };
 
+exports['map - returning nil emits error'] = function (test) {
+    test.expect(6);
+    var s = _([1, 2, 3]).map(function (x) {
+        if (x === 2) { return _.nil; }
+        return x;
+    });
+
+    s.pull(valueEquals(test, 1));
+    s.pull(errorEquals(test, 'Cannot map to nil'));
+    s.pull(valueEquals(test, 3));
+    s.pull(valueEquals(test, _.nil));
+
+    _([1]).map(function () { return _.nil; }).collect().toPromise(Promise).then(
+        function () {
+            test.ok(false, 'should not resolve');
+            test.done();
+        },
+        function (err) {
+            test.strictEqual(err.message, 'Cannot map to nil');
+            test.ok(err instanceof Error);
+            test.done();
+        }
+    );
+};
+
 exports['map - ArrayStream'] = function (test) {
     function doubled(x) {
         return x * 2;
